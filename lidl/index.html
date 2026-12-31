@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cheltuieli Lidl 2026 — Dashboard Interactiv Pro</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="scroll-progress" id="scrollProgress"></div>
+  <div class="hero-stripe"></div>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <div class="brand-mark">L</div>
+        <span>Cheltuieli Lidl 2026</span>
+      </a>
+      <nav>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="#evolutie">Evoluție</a></li>
+          <li><a href="#heatmap">Hartă</a></li>
+          <li><a href="#comparator">Comparator</a></li>
+          <li><a href="#top-bonuri">Top Bonuri</a></li>
+          <li><a href="#fun-facts">Fun Facts</a></li>
+          <li><a href="#simulator">Simulator</a></li>
+          <li><a href="#tabel">Tabel</a></li>
+        </ul>
+      </nav>
+      <div class="nav-actions">
+        <button id="openPaletteBtn" class="btn-kbd" title="Căutare rapidă (Ctrl+K)">
+          <span>🔍 Caută</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+        <div class="currency-toggle" role="group" aria-label="Monedă">
+          <button class="curr-btn active" data-curr="RON">RON</button>
+          <button class="curr-btn" data-curr="EUR">EUR</button>
+        </div>
+        <button id="printBtn" class="btn-icon" title="Tipărește / Salvează PDF" aria-label="Tipărește raport">🖨️</button>
+        <button id="exportCsvBtn" class="btn btn-ghost btn-sm" title="Descarcă datele în format CSV">⬇ <span class="btn-label">CSV</span></button>
+        <button id="themeToggle" class="btn-icon" title="Schimbă tema (Deschis / Întunecat)" aria-label="Schimbă tema">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section id="top" class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-badge">
+          <span class="dot"></span>
+          Raport anual complet · 12/12 luni cu bonuri detaliate
+        </div>
+        <h1>Toate cheltuielile tale la <span>Lidl în 2026</span>, la un click distanță.</h1>
+        <p>
+          Explorează evoluția lunară, toate cele <strong>354 de bonuri fiscale</strong> din Excel,
+          grafice detaliate pentru fiecare lună, comparator lună vs. lună, podiumul bonurilor record
+          și un simulator interactiv de economii pentru 2027.
+        </p>
+        <div class="hero-cta">
+          <a href="#evolutie" class="btn btn-primary">📊 Grafice interactive</a>
+          <button id="heroOpenDecBtn" class="btn btn-outline-light">🎄 Deschide bonurile Decembrie</button>
+          <a href="#comparator" class="btn btn-outline-light">⚖️ Compară două luni</a>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-card-label">
+          <span>Total anual cheltuit (12 luni)</span>
+          <span class="hero-rate-pill" id="rateBadge">1 EUR ≈ 4,98 lei</span>
+        </div>
+        <div class="hero-card-value" id="heroTotal">34.621,78 lei</div>
+        <div class="hero-card-sub">
+          <div>
+            <div class="hero-mini-label">Medie pe lună</div>
+            <div class="hero-mini-value" id="heroMonthly">2.885,15 lei</div>
+          </div>
+          <div>
+            <div class="hero-mini-label">Medie pe zi (365 zile)</div>
+            <div class="hero-mini-value" id="heroDaily">94,85 lei</div>
+          </div>
+          <div>
+            <div class="hero-mini-label">Vârf de cheltuieli</div>
+            <div class="hero-mini-value">Decembrie</div>
+          </div>
+          <div>
+            <div class="hero-mini-label">Cea mai mică lună</div>
+            <div class="hero-mini-value">Ianuarie</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KPI Cards -->
+  <section class="container kpi-section">
+    <div class="kpi-grid">
+      <div class="kpi-card" style="--accent-color: #0050aa;">
+        <div class="kpi-top">
+          <span class="kpi-label">Total bonuri (2026)</span>
+          <span class="kpi-icon">🧾</span>
+        </div>
+        <div class="kpi-value" id="kpiReceipts">354</div>
+        <div class="kpi-meta"><strong>0,97 vizite/zi</strong> în 365 de zile</div>
+      </div>
+
+      <div class="kpi-card" style="--accent-color: #ffea00;">
+        <div class="kpi-top">
+          <span class="kpi-label">Coșul mediu / bon</span>
+          <span class="kpi-icon">🛍️</span>
+        </div>
+        <div class="kpi-value" id="kpiAvgBasket">97,80 lei</div>
+        <div class="kpi-meta" id="kpiMedianMeta">Mediană: <strong>89,50 lei</strong></div>
+      </div>
+
+      <div class="kpi-card clickable" id="kpiMaxCard" style="--accent-color: #e60a14;" title="Click pentru a deschide bonurile din Decembrie">
+        <div class="kpi-top">
+          <span class="kpi-label">Luna cea mai mare</span>
+          <span class="kpi-icon">📈</span>
+        </div>
+        <div class="kpi-value" id="kpiMaxMonth">4.490,61 lei</div>
+        <div class="kpi-meta"><strong>Decembrie</strong> · 33 bonuri ↗</div>
+      </div>
+
+      <div class="kpi-card clickable" id="kpiMinCard" style="--accent-color: #10b981;" title="Click pentru a deschide bonurile din Ianuarie">
+        <div class="kpi-top">
+          <span class="kpi-label">Luna cea mai mică</span>
+          <span class="kpi-icon">🌱</span>
+        </div>
+        <div class="kpi-value" id="kpiMinMonth">1.377,45 lei</div>
+        <div class="kpi-meta"><strong>Ianuarie</strong> · 19 bonuri ↗</div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- Main Interactive Chart -->
+    <section id="evolutie" class="section reveal">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">Vizualizare principală</div>
+          <h2 class="section-title">Evoluția lunară interactivă</h2>
+          <p class="section-desc">
+            Schimbă indicatorul analizat, tipul graficului sau anotimpul. Click pe orice bară deschide <strong>graficul detaliat cu toate bonurile</strong> acelei luni!
+          </p>
+        </div>
+        <div class="segmented" id="chartModeTabs" role="tablist">
+          <button class="seg-btn active" data-mode="bar">Bare verticale</button>
+          <button class="seg-btn" data-mode="hbar">Bare orizontale</button>
+          <button class="seg-btn" data-mode="line">Trend</button>
+          <button class="seg-btn" data-mode="cumulative">Cumulat</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar-row">
+          <div class="pill-group" id="metricTabs">
+            <button class="filter-pill active" data-metric="total">Total lunar</button>
+            <button class="filter-pill" data-metric="count">Nr. bonuri</button>
+            <button class="filter-pill" data-metric="avgBasket">Coș mediu</button>
+            <button class="filter-pill" data-metric="perDay">Medie / zi</button>
+          </div>
+          <div class="pill-group" id="seasonFilterTabs">
+            <button class="filter-pill active" data-season="all">Tot anul</button>
+            <button class="filter-pill" data-season="Iarnă">❄️ Iarnă</button>
+            <button class="filter-pill" data-season="Primăvară">🌸 Primăvară</button>
+            <button class="filter-pill" data-season="Vară">☀️ Vară</button>
+            <button class="filter-pill" data-season="Toamnă">🍂 Toamnă</button>
+          </div>
+        </div>
+
+        <div class="card-title-row">
+          <div>
+            <div class="card-title" id="chartTitle">Cheltuielile pe lună</div>
+            <div class="card-subtitle" id="chartSubtitle">Compară rapid fiecare lună cu media anuală</div>
+          </div>
+          <label style="display:flex; align-items:center; gap:8px; font-size:0.83rem; font-weight:700; cursor:pointer; color:var(--text-muted);">
+            <input type="checkbox" id="toggleAvgLine" checked style="accent-color:var(--lidl-blue); width:16px; height:16px;" />
+            Linia de medie
+          </label>
+        </div>
+
+        <div class="chart-wrap" id="mainChartWrap"></div>
+
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-swatch" style="background:#10b981;"></span>Minim</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#0050aa;"></span>Sub medie</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b;"></span>Peste medie</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:#e60a14;"></span>Maxim</span>
+          <span class="chart-hint">💡 Click pe orice lună pentru graficul bonurilor</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Heatmap & Seasons -->
+    <section id="heatmap" class="section reveal">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">Privire de ansamblu</div>
+          <h2 class="section-title">Harta de intensitate & anotimpuri</h2>
+          <p class="section-desc">
+            Culorile indică instant lunile liniștite (verde/albastru) față de vârfurile de buget (portocaliu/roșu). Click pe orice lună sau anotimp.
+          </p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="heatmap-grid" id="heatmapGrid"></div>
+        <div class="season-grid" id="seasonGrid"></div>
+      </div>
+    </section>
+
+    <!-- Quarters & Basket Histogram -->
+    <section id="analiza" class="section reveal">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">Structura cheltuielilor</div>
+          <h2 class="section-title">Trimestre, semestre și mărimea bonurilor</h2>
+          <p class="section-desc">
+            Click pe orice interval din histogramă ca să vezi exact acele bonuri în Explorator.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title-row">
+            <div>
+              <div class="card-title">Distribuție pe trimestre (T1–T4)</div>
+              <div class="card-subtitle" id="quarterSubtitle">Total anual: 34.621,78 lei</div>
+            </div>
+          </div>
+          <div class="quarter-list" id="quarterList"></div>
+          <div class="half-summary" id="halfSummary"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <div>
+              <div class="card-title">Distribuția celor 354 de bonuri (Ian–Dec)</div>
+              <div class="card-subtitle">Click pe o bară pentru filtrare rapidă</div>
+            </div>
+          </div>
+          <div class="hist-list" id="histogramList"></div>
+          <div class="callout">
+            <span>✅</span>
+            <div>
+              <strong>Date complete 100%:</strong> Toate cele <strong>12 luni (Ianuarie–Decembrie)</strong> au defalcarea completă pe cele <strong>354 de bonuri individuale</strong> din fișierul XLSX.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Month vs Month Comparator -->
+    <section id="comparator" class="section reveal">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">Analiză comparativă</div>
+          <h2 class="section-title">Comparator Lună vs. Lună</h2>
+          <p class="section-desc">
+            Alege orice două luni din 2026 pentru a le compara cap-la-cap după total, frecvență, coș mediu și distribuția bonurilor.
+          </p>
+        </div>
+        <div class="pill-group" id="comparePresets">
+          <button class="filter-pill" data-a="12" data-b="1">Dec vs. Ian</button>
+          <button class="filter-pill" data-a="9" data-b="8">Sep vs. Aug</button>
+          <button class="filter-pill" data-a="4" data-b="7">Apr vs. Iul</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <div class="compare-pickers">
+            <select id="cmpMonthA" class="select-input" aria-label="Luna A"></select>
+            <span class="compare-vs">VS</span>
+            <select id="cmpMonthB" class="select-input" aria-label="Luna B"></select>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="cmpOpenA" class="btn btn-ghost btn-sm">Grafic luna A</button>
+            <button id="cmpOpenB" class="btn btn-ghost btn-sm">Grafic luna B</button>
+          </div>
+        </div>
+        <div class="compare-grid" id="compareGrid"></div>
+        <div class="compare-insight" id="compareInsight"></div>
+      </div>
+    </section>
+
+    <!-- Top Receipts Leaderboard -->
+    <section id="top-bonuri" class="section reveal">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">Podiumul anului 2026</div>
+          <h2 class="section-title">Top 10 bonuri record</h2>
+          <p class="section-desc">
+            Click pe orice bon din top pentru a deschide graficul lunii respective cu bonul evidențiat!
+          </p>
+        </div>
+        <div class="segmented" id="topModeTabs">
+          <button class="seg-btn active" data-top="max">🏆 Cele mai mari 10</button>
+          <button class="seg-btn" data-top="min">🪶 Cele mai mici 10</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="top-list" id="topReceiptsList"></div>
+      </div>
+    </section>
+
+    <!-- Fun Facts & Equivalents -->
+    <section id="fun-facts" class="section reveal">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">Curiozități din date reale</div>
+          <h2 class="section-title">Fun Facts & echivalențe amuzante</h2>
+          <p class="section-desc">
+            Perspective neașteptate calculate exact din cele 354 de bonuri din 2026.
+          </p>
+        </div>
+      </div>
+      <div class="facts-grid" id="factsGrid"></div>
+      <div class="equiv-strip" id="equivStrip"></div>
+    </section>
+
+    <!-- Simulator & Budget Target -->
+    <section id="simulator" class="section sim-section reveal">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">Planificare 2027</div>
+          <h2 class="section-title">Simulator de economii & obiectiv lunar</h2>
+          <p class="section-desc">
+            Testează cât economisești cu mici schimbări și verifică câte luni din 2026 ar fi respectat bugetul tău țintă.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sim-grid">
+          <div class="sim-controls">
+            <div class="sim-control">
+              <div class="sim-control-head">
+                <span class="sim-control-title">1. Reducerea generală prin listă de cumpărături</span>
+                <span class="sim-control-val" id="simPctVal">10%</span>
+              </div>
+              <input type="range" id="simPct" min="0" max="25" value="10" step="1" />
+              <div class="sim-control-hint">Aplicat pe bugetul rămas (planificare săptămânală & oferte Lidl Plus).</div>
+            </div>
+
+            <div class="sim-control">
+              <div class="sim-control-head">
+                <span class="sim-control-title">2. Evitarea bonurilor mici de impuls (&lt;20 lei)</span>
+                <span class="sim-control-val" id="simImpulseVal">50%</span>
+              </div>
+              <input type="range" id="simImpulse" min="0" max="100" value="50" step="5" />
+              <div class="sim-control-hint">Ai avut 37 de bonuri sub 20 lei (<span id="smallSumLabel">441,01 lei</span> în 2026).</div>
+            </div>
+
+            <div class="sim-control">
+              <div class="sim-control-head">
+                <span class="sim-control-title">3. Plafonarea lunii Decembrie</span>
+                <span class="sim-control-val" id="simDecVal">3.800 lei</span>
+              </div>
+              <input type="range" id="simDec" min="2500" max="4491" value="3800" step="50" />
+              <div class="sim-control-hint" id="simDecHint">În 2026 Decembrie a fost 4.490,61 lei.</div>
+            </div>
+
+            <div class="sim-control">
+              <div class="sim-control-head">
+                <span class="sim-control-title">🎯 Verificare obiectiv: Buget lunar țintă</span>
+                <span class="sim-control-val" id="budgetTargetVal">2.800 lei/lună</span>
+              </div>
+              <input type="range" id="budgetTarget" min="1500" max="4500" value="2800" step="50" />
+              <div class="sim-control-hint" id="budgetSummaryHint"></div>
+              <div class="budget-check-pills" id="budgetCheckPills"></div>
+            </div>
+          </div>
+
+          <div class="sim-result">
+            <div class="sim-result-label">Economie anuală estimată</div>
+            <div class="sim-result-val" id="simTotalSaved">0,00 lei</div>
+            <div class="sim-result-sub" id="simPctSaved">0% din bugetul din 2026</div>
+            <div class="sim-result-stats">
+              <div class="sim-mini">
+                <div class="sim-mini-label">Nou total anual</div>
+                <div class="sim-mini-val" id="simNewTotal">0,00 lei</div>
+              </div>
+              <div class="sim-mini">
+                <div class="sim-mini-label">Nouă medie lunară</div>
+                <div class="sim-mini-val" id="simNewMonthly">0,00 lei</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tips-grid" id="tipsGrid"></div>
+    </section>
+
+    <!-- Receipt Explorer -->
+    <section id="bonuri" class="section reveal">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">Date granulare din XLSX</div>
+          <h2 class="section-title">Exploratorul celor 354 de bonuri</h2>
+          <p class="section-desc">
+            Filtrează după lună sau mărime, caută o sumă exactă sau dă click pe orice bon pentru a vedea contextul lunii lui.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="explorer-controls">
+          <select id="receiptMonthFilter" class="select-input" aria-label="Filtrează după lună"></select>
+          <select id="receiptBucketFilter" class="select-input" aria-label="Filtrează după valoare">
+            <option value="all">Toate valorile</option>
+            <option value="lt20">Sub 20 lei</option>
+            <option value="20_50">20 – 50 lei</option>
+            <option value="lt50">Sub 50 lei</option>
+            <option value="50_100">50 – 100 lei</option>
+            <option value="100_150">100 – 150 lei</option>
+            <option value="150_250">150 – 250 lei</option>
+            <option value="gte250">Peste 250 lei</option>
+          </select>
+          <select id="receiptSort" class="select-input" aria-label="Sortează bonurile">
+            <option value="order">Ordine cronologică (XLSX)</option>
+            <option value="desc">Valoare: mare → mică</option>
+            <option value="asc">Valoare: mică → mare</option>
+          </select>
+          <input type="text" id="receiptSearch" class="search-input" placeholder="Caută sumă (ex. 611,87)..." />
+          <button id="resetReceiptsBtn" class="btn btn-ghost btn-sm">↺ Resetează</button>
+        </div>
+
+        <div class="receipt-stats-bar" id="receiptStatsBar"></div>
+        <div class="receipt-grid" id="receiptGrid"></div>
+      </div>
+    </section>
+
+    <!-- Full Data Table -->
+    <section id="tabel" class="section reveal">
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">Sumar complet</div>
+          <h2 class="section-title">Tabel comparativ pe toate cele 12 luni</h2>
+          <p class="section-desc">
+            Dă click pe capul de tabel pentru sortare sau pe orice rând pentru a deschide graficul interactiv al bonurilor.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table id="monthsTable">
+            <thead>
+              <tr>
+                <th data-sort="index">Nr.<span class="sort-arrow">↕</span></th>
+                <th data-sort="name">Lună<span class="sort-arrow">↕</span></th>
+                <th data-sort="total">Sumă cheltuită<span class="sort-arrow">↕</span></th>
+                <th data-sort="share">% din an<span class="sort-arrow">↕</span></th>
+                <th data-sort="perDay">Medie / zi<span class="sort-arrow">↕</span></th>
+                <th data-sort="count">Nr. bonuri<span class="sort-arrow">↕</span></th>
+                <th data-sort="avgBasket">Coș mediu<span class="sort-arrow">↕</span></th>
+                <th data-sort="maxReceipt">Bon max<span class="sort-arrow">↕</span></th>
+                <th data-sort="delta">Δ lună ant.<span class="sort-arrow">↕</span></th>
+                <th>Nivel</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+            <tfoot id="tableFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div><strong>Cheltuieli Lidl 2026</strong> · Dashboard interactiv realizat pe baza <code>CheltuieliLidl2026.pdf</code> și <code>CheltuieliLidl2026.xlsx</code></div>
+      <div>Apasă <kbd>Ctrl+K</kbd> pentru căutare rapidă · Funcționează 100% offline</div>
+    </div>
+  </footer>
+
+  <!-- Tooltip -->
+  <div class="tooltip" id="tooltip"></div>
+
+  <!-- UPGRADED Month Detail Modal (with interactive receipt chart!) -->
+  <div class="modal-backdrop" id="monthModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div>
+          <div class="section-kicker" id="modalKicker">Detaliu lună</div>
+          <h3 class="section-title" style="display:flex; align-items:center; flex-wrap:wrap;">
+            <span id="modalTitle">Lună</span>
+            <span class="modal-rank-badge" id="modalRank">#1 / 12</span>
+          </h3>
+        </div>
+        <div class="modal-nav-actions">
+          <button class="btn btn-ghost btn-sm" id="modalPrevBtn" title="Luna anterioară (←)">← Ant.</button>
+          <button class="btn btn-ghost btn-sm" id="modalNextBtn" title="Luna următoare (→)">Urm. →</button>
+          <button class="btn btn-ghost btn-sm" id="modalExportCsvBtn" title="Exportă bonurile lunii">⬇ CSV</button>
+          <button class="btn-icon" id="modalClose" aria-label="Închide">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-kpis" id="modalKpis"></div>
+
+      <!-- Interactive Receipt Chart inside Modal -->
+      <div class="modal-chart-box">
+        <div class="modal-chart-toolbar">
+          <div>
+            <div style="font-weight:800; font-size:0.94rem;">Graficul tuturor bonurilor din lună</div>
+            <div style="font-size:0.78rem; color:var(--text-muted);" id="modalChartSub">Plasează cursorul peste o bară sau un bon</div>
+          </div>
+          <div class="segmented" id="modalChartModeTabs">
+            <button class="seg-btn active" data-mmode="order">Cronologic</button>
+            <button class="seg-btn" data-mmode="desc">Mare → Mic</button>
+            <button class="seg-btn" data-mmode="asc">Mic → Mare</button>
+            <button class="seg-btn" data-mmode="cum">Cumulat</button>
+          </div>
+        </div>
+        <div id="modalChartWrap" style="width:100%; min-height:220px;"></div>
+      </div>
+
+      <div class="modal-mini-buckets" id="modalMiniBuckets"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div style="font-weight:800; font-size:0.88rem;">Lista bonurilor (sincronizată cu graficul):</div>
+        <div class="pill-group" id="modalChipFilter">
+          <button class="filter-pill active" data-mfilter="all">Toate</button>
+          <button class="filter-pill" data-mfilter="lt50">&lt; 50 lei</button>
+          <button class="filter-pill" data-mfilter="aboveAvg">Peste media lunii</button>
+          <button class="filter-pill" data-mfilter="gte150">≥ 150 lei</button>
+        </div>
+      </div>
+
+      <div class="receipt-grid" id="modalReceiptGrid" style="max-height:210px;"></div>
+    </div>
+  </div>
+
+  <!-- Quick Command Palette (Ctrl+K) -->
+  <div class="palette-backdrop" id="paletteBackdrop" aria-hidden="true">
+    <div class="palette" role="dialog" aria-modal="true" aria-label="Căutare rapidă">
+      <input type="text" class="palette-input" id="paletteInput" placeholder="Caută o lună, o secțiune sau o sumă de bon (ex. 611)..." />
+      <div class="palette-results" id="paletteResults"></div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
